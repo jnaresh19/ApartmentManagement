@@ -1,0 +1,70 @@
+## Gaps to decide
+
+Flats and people: 
+Can a flat have multiple owners? 
+Can a person own multiple flats? Do tenants or residents need accounts, or only owners? 
+What happens to balances and history when a flat is sold?
+
+Answer:-
+No, A flat can have only one owener
+No, As of now lets treat all flat owners of an apartment as unique
+Balances and history will continue , no data should be altered. just flat owner name will be changed when the flat is sold.
+
+Charges: Is each expense split equally across all flats, only selected flats, or entered as custom amounts? Does “selected flat owners” mean selected flats—and, if a flat has multiple owners, who is responsible? Should charges be assigned to a month even if the bill is paid in a different month? How should rounding leftovers be handled?
+
+In majority of cases, expenses are split equally, thats the default.
+we also need to have a provision to manually enter amounts against each flat owner.
+we can ignore the selected flat owners concept to keep this simple.
+the administrators (secretery or treasurer) will manually mark as paid against respective flat owner once he recieves the payment.
+As of now , no need to intergrate any payment gateway. all payments are tracked and updated manually
+If payment not recieved the admin will set the status of flat owner for that resp month as pending due
+
+Payments and dues: The spec mentions payments but doesn’t say how to record them. Will an officer enter payments manually, or is online payment expected? Can one payment cover multiple months or be partial? How are credits, corrections, and refunds handled? Should the app store receipts?
+answered above.
+we can also have a payment source also , i.e, the payment recieved from owners or paid via corpus fund. so that corpus fund can adjusted accrodingly
+
+Authority and history: What approval or confirmation is needed to transfer Secretary or Treasurer rights? Can an apartment operate if a role is vacant? Should edits and deletions to expenses, allocations, payments, and roles be recorded in an audit history? For financial records, retaining a correction history is usually safer than permanently deleting entries.
+audit history is not requried for now. each record can have a field lastUpdatedBy and lastUpdated to record the timestsmp
+
+Apartment closure: What does “terminate or cancel” mean for access and stored records? Should users lose access immediately, and should the apartment’s data remain available for later reference?
+just the apartment status will be in cancelled state and enters into read only mode. even admin cannot edit the records, until global admin moves the status to active
+
+Dashboards: Should “payments done per flat owner” be grouped by flat, by person, or both? Should pending dues include previous unpaid months? Do users need downloadable reports or statements?
+here flat owner or flat or person means the same, we can here by refer as flat owner to keep it consistent.
+yes, past unpaid months also need to be shown
+if administrators are provided an option to export the reports to an excel, that would be great.
+
+Basic settings: The spec doesn’t define currency, apartment time zone, financial year, or whether monthly charges have a due date. These affect summaries and calculations.
+
+INR currently, IST timezone only.
+Default due date for monthly charges is 10th of every month.
+
+## A practical phased plan
+
+1. Agree on the rules: Define the flat, owner, charge, payment, and role-transfer rules. Sketch a few examples, including partial payment and a flat changing owners.
+2. Build the core apartment workflow: Apartment setup, flats, owner membership, monthly expenses, charge allocation, manual payment entry, and a read-only owner view.
+3. Add reliable financial tracking: Outstanding balances, payment corrections, audit history, and month/year dashboard filters.
+4. Add onboarding and role management: Global administrator workflow, Secretary/Treasurer transfer, and apartment closure behavior.
+5. Prepare for launch: Mobile usability, access controls, backups, deployment, and automated checks.
+
+For a first release, I’d keep payments manually entered and focus on accurate allocation and dues. Online payment integration can be considered once those rules are clear.
+
+
+
+
+- How equal shares are rounded to paise.
+//round off to nearest rupee . for example 45.6 become 46,  45.4 becomes 45, 45.5 becomes 46
+
+
+- Whether admins can record partial payments, or only mark a full monthly charge paid.
+//yes admins can record partial payments
+
+- Whether the corpus fund needs a running balance, including an opening balance.
+//yes opening balance is needed
+
+- How Secretary and Treasurer roles transfer, and whether either role can be vacant.
+//for simplicity sake, lets remove the roles of secreteray and treasurer. lets just have one admin, who himself is one of the flat owner and he can make other flat owners also as admin
+
+- What users see for past transactions after a flat’s owner changes.
+//let him see the previous flat owner data. Like i clarified, when a flat owner changes, only his name changes, no other data changes.
+

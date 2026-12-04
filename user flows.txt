@@ -1,0 +1,77 @@
+# Apartment Management — Recommended User Flows
+
+## Product focus
+
+The main job is to let an apartment admin maintain flats and owners, record monthly expenses, calculate maintenance charges, track partial payments and dues, and review or export reports. Keep the common monthly tasks easy to reach on desktop and mobile. Apartment data must always be scoped to the signed-in user's apartment.
+
+## Roles
+
+- **Global admin:** creates and manages apartment accounts, assigns the initial apartment admin, and reactivates cancelled apartments.
+- **Apartment admin:** must also be a flat owner. Can manage apartment records and promote other flat owners to admin. There may be multiple admins.
+- **Flat owner:** read-only access to apartment information. Provide an account view for the owner's own flat and payment history; show apartment-wide information according to the product's read-only access policy.
+
+Use one sign-in flow. After sign-in, show the appropriate workspace based on the user's role and apartment membership. Passwords are managed by the identity provider; the application stores user and apartment associations, not passwords.
+
+## 1. Global admin creates an apartment
+
+1. Sign in and open **Apartments**.
+2. Choose **Create apartment** and enter its name and basic details.
+3. Add the initial flat list and assign one owner to each flat, including the initial admin, who must be an owner.
+4. Review and activate the apartment. The system sends or prepares an invitation for each user to set up sign-in.
+5. From the apartment list, open an apartment to view its status or manage it. Set an apartment to **Cancelled** to make its data read-only for everyone. Only the global admin can reactivate it.
+
+## 2. Apartment admin setup and owner changes
+
+1. Open **Flats & Owners** to add or update flat details and owner contact information.
+2. To change ownership, select the flat, enter the new owner's details, and set the effective date. Keep historical charges and payments associated with the owner who held the flat at that time; the new owner can see the flat's prior history.
+3. If the flat has unpaid dues, show the amount and require the admin to explicitly clear it as part of the change. Start the new owner's balance at zero from the effective date. Keep the previous owner's financial history unchanged.
+4. To grant admin access, select an existing flat owner and promote them. Admin access can be removed by another admin, subject to keeping at least one apartment admin.
+
+## 3. Record monthly expenses and prepare charges
+
+1. From the dashboard, choose **Create monthly charges** for a month. Show the selected month clearly; use IST and INR throughout.
+2. Add expense entries with category, description, date, amount, and funding source. Choose an existing category (for example, water, electricity, or watchman salary) or add a category while entering the expense.
+3. Choose **Split equally** (default) or **Enter amounts per flat**. For manual allocation, show every flat and require the amounts to add up to the expense total before the charges can be finalized. Save incomplete work as a draft.
+4. Preview each flat's charge, the apartment total, and the due date (the 10th). Round charges to the nearest rupee, with `.5` rounding up. Ensure rounding adjustments do not make the allocated total differ from the expense total; show any adjustment in the preview.
+5. Review and **Finalize charges**. Finalized charges appear in each flat's account and the monthly payment tracker. Provide a clear correction path for an admin if finalized data needs fixing.
+
+## 4. Record payments and review dues
+
+1. Open **Payments** for a month. Show one row per flat: owner, current-month charge, amount paid, remaining current-month amount, carried-forward dues, and status.
+2. Record an owner payment against the flat with amount and date. Allow multiple partial payments; update the remaining amount and status automatically. Record corpus use separately against the expense and corpus ledger, not as an owner payment.
+3. Show statuses such as **Unpaid**, **Partially paid**, and **Paid** based on the outstanding balance. Do not require admins to manually keep a status in sync with payment amounts.
+4. Display current-month charges separately from total outstanding dues, which include prior unpaid balances. Let admins open the flat account to see the charge and payment breakdown by month.
+5. When an owner pays more than the amount due, show the resulting credit and how it will be applied. Define this behavior before implementation if overpayments are allowed.
+
+## 5. Corpus fund
+
+1. During setup, an admin enters the corpus opening balance.
+2. Record each corpus increase or use as a dated transaction with amount, description, and related expense when applicable.
+3. Show the current balance and transaction history. Corpus use records how an expense was funded; it does not count as an owner payment or reduce an owner's dues.
+
+## 6. Dashboard, reports, and owner view
+
+- Default the dashboard to the current month: total expenses, charges by flat, payments received, and outstanding dues.
+- Allow month and year selection. Make it clear whether a figure is for the selected period or a carried-forward balance.
+- Let admins open a flat account for month-by-month charges, payments, and dues, and export the selected report to Excel.
+- Let flat owners view apartment information in read-only mode and inspect their own flat's charges, payments, and outstanding balance. Respect the apartment-wide visibility policy for other owners' payment details.
+
+## 7. Cancelled apartment behavior
+
+When an apartment is cancelled, all apartment users can view existing records but cannot add, edit, or delete them. Show a read-only banner and explain that the global admin must reactivate the apartment to resume updates.
+
+## Interaction rules
+
+- Use stable flat and user identifiers; names and contact details can change.
+- Confirm before finalizing charges, clearing dues during an ownership change, or changing apartment status.
+- Show validation errors beside the affected fields and preserve draft input when validation fails.
+- Track `lastUpdatedBy` and `lastUpdated` on records. A separate audit log is out of scope for now.
+- Make the interface usable on narrow mobile screens; payment entry and charge review should not depend on a wide table.
+
+## Decisions to settle before implementation
+
+1. **Rounding remainder:** when rounding per-flat shares causes their sum to differ from an expense total, choose how to distribute the remainder. Recommended: distribute rupee differences deterministically across flats and show the adjustment in the preview.
+2. **Owner payment allocation:** when a flat has old dues and a new partial payment, decide whether it pays the oldest dues first or the selected month first. Recommended: oldest outstanding charge first, with an admin-visible allocation breakdown.
+3. **Overpayments:** decide whether to allow credits and how to apply them to future charges.
+4. **Visibility:** confirm whether flat owners can see other owners' payment amounts and dues, or only apartment totals and their own account.
+5. **Finalized corrections:** define whether admins edit a finalized charge directly or enter an adjustment; preserve correct balances either way.

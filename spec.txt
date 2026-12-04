@@ -1,0 +1,55 @@
+####High level requirement details
+This web based(mobile friendly as well) application is required for managing and tracking expenses for apartment mangement.
+
+1)An apartment will have a certain number of flats. each apartment can have varying number of flats
+2)Every month, some expenses will be incurred as part of maintenance, for example
+-Watchman salary
+-Water Bill
+-Electricity Bill
+-Water Tanker Bill
+-Any other
+
+These get added to the monthly maintenance charges which will be split equally among flat owners.
+Some owners may defer the payment for various reasons, so we need to have an option such that we will tell the system,
+if the expense will be equally split or require customization, for example select only those flat owners who will be paying the amount, and one more option will be manual entry
+
+3)The UI should have a login option.
+Users:-
+Secretery who has full control of data - add/edit/delete
+Treasurer also has full control of data
+
+The basic user profile info can have image,email-id, ph no.
+
+4)The secretery or treasurer have option to create more users and give make them secretery or treasurer.
+At any given point of time only one treasurer and one secretery is allowed. So we need to see how a treasurer or secretery can transfer rights to other flat owner
+
+
+Both Admin and treasurer themselves are flat owners.
+Apart of above 2 , we have one more user flatowner who has read only access for all data.
+
+
+4)We need to support multi-tenancy, in the sense, multiple apartments can utilize the same instance of app and same datastore. may be we can partition by apartment id?
+
+So there can be one global app administrator who can have option to create new apartment and create initial set of users. this will help in onboarding a new apartment to app.
+
+The global app admins job is just to onboard new apartments and terminate or cancel.
+
+
+5)We also need to show a Dashboard to apartment users. the dashboard can provide below info.
+-Expenses of any month/year selected by users via filter or drop down.
+-total Payments done per flat owner with breakdown for selected month or year
+-pending dues by any flat owners
+
+
+#####Technical design details###########
+
+1)Below is the techstack i am planning to use
+
+UI -> React/Typescript/ShadcnUI components
+Backend -> Python
+Cloud deployment -> GitHubActions, Terraform, AWS Free tier(cognito,ALB,API Gateway, S3, DynamoDB, Lambda)
+
+2)The REST APIs required by UI shuould be fully functionally verified by Test Containers etc and whereever applicable unit test cases
+
+
+
