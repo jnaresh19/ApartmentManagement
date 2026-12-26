@@ -1,6 +1,6 @@
 # AWS deployment runbook
 
-This stack targets one AWS region (`ap-south-1`). API Gateway, Lambda, Cognito, and DynamoDB are regional managed services; AWS controls their availability zones. CloudFront is global and supplies the site hostname. No EC2, VPC, NAT gateway, custom domain, multi-region replication, sample import, or public apartment signup is configured.
+This stack targets one AWS region (`ap-south-2`). API Gateway, Lambda, Cognito, and DynamoDB are regional managed services; AWS controls their availability zones. CloudFront is global and supplies the site hostname. No EC2, VPC, NAT gateway, custom domain, multi-region replication, sample import, or public apartment signup is configured.
 
 ## 1. Bootstrap Terraform state and GitHub OIDC
 
@@ -10,7 +10,7 @@ Use an AWS CLI profile with permission to create the bootstrap S3 bucket, IAM OI
 cd infra/bootstrap
 terraform init
 terraform apply \
-  -var='aws_region=ap-south-1' \
+  -var='aws_region=ap-south-2' \
   -var='github_owner=YOUR_GITHUB_OWNER' \
   -var='github_repository=YOUR_REPOSITORY'
 ```
@@ -30,7 +30,7 @@ Create a GitHub Actions environment named `aws-deploy`, restricted to the `main`
 
 | Variable | Value |
 | --- | --- |
-| `AWS_REGION` | `ap-south-1` |
+| `AWS_REGION` | `ap-south-2` |
 | `TF_STATE_BUCKET` | Bootstrap output `state_bucket` |
 | `AWS_DEPLOY_ROLE_ARN` | Bootstrap output `github_deploy_role_arn` |
 
@@ -48,7 +48,7 @@ Apartment onboarding is operator-run. After the first deployment, use the CloudF
 
 ```bash
 export AWS_PROFILE=YOUR_AWS_PROFILE
-export AWS_REGION=ap-south-1
+export AWS_REGION=ap-south-2
 export APP_ENV=aws
 export DYNAMODB_TABLE_PREFIX=apm
 export COGNITO_USER_POOL_ID=POOL_ID_FROM_DEPLOYMENT_SUMMARY

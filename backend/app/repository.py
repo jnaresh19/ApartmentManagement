@@ -15,7 +15,7 @@ def _resource():
     if not endpoint_url and not running_in_lambda and os.getenv("APP_ENV", "local") != "aws":
         endpoint_url = "http://localhost:8000"
 
-    options = {"region_name": os.getenv("AWS_REGION", "ap-south-1")}
+    options = {"region_name": os.getenv("AWS_REGION", "ap-south-2")}
     if endpoint_url:
         options.update(
             endpoint_url=endpoint_url,

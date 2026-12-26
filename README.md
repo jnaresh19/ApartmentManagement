@@ -88,7 +88,7 @@ Open the URL printed by Vite (normally `http://127.0.0.1:5173`). The app selects
 
 ## AWS deployment
 
-The AWS deployment is a single `ap-south-1` stack: Cognito username/password sign-in, an API Gateway HTTP API and Lambda, five DynamoDB tables, and a private S3 frontend served by CloudFront. There is no public self-signup or sample-data import in AWS. Terraform state and GitHub OIDC setup are bootstrapped once, then successful `main` builds run the deployment workflow. Read [the deployment runbook](infra/README.md) before creating AWS resources; no AWS environment has been deployed from this repository yet.
+The AWS deployment is a single `ap-south-2` stack: Cognito username/password sign-in, an API Gateway HTTP API and Lambda, five DynamoDB tables, and a private S3 frontend served by CloudFront. There is no public self-signup or sample-data import in AWS. Terraform state and GitHub OIDC setup are bootstrapped once, then successful `main` builds run the deployment workflow. Read [the deployment runbook](infra/README.md) before creating AWS resources; no AWS environment has been deployed from this repository yet.
 
 The intended low-traffic configuration avoids EC2, NAT gateways, provisioned Lambda concurrency, SMS, and DynamoDB on-demand mode. Free-tier eligibility and service charges vary by account and usage, so this configuration cannot guarantee a zero bill. DynamoDB is provisioned at one read and one write capacity unit per table and index; bursts can throttle. Enable cost alerts in the AWS account before deploying.
 

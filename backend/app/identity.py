@@ -10,7 +10,7 @@ def ensure_cognito_user(email: str) -> str:
     pool_id = os.environ.get("COGNITO_USER_POOL_ID")
     if not pool_id:
         raise RuntimeError("COGNITO_USER_POOL_ID is required to invite an owner")
-    client = boto3.client("cognito-idp", region_name=os.getenv("AWS_REGION", "ap-south-1"))
+    client = boto3.client("cognito-idp", region_name=os.getenv("AWS_REGION", "ap-south-2"))
     try:
         response = client.admin_create_user(
             UserPoolId=pool_id,

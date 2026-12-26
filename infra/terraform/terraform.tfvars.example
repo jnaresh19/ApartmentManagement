@@ -1,4 +1,4 @@
-aws_region = "ap-south-1"
+aws_region = "ap-south-2"
 name_prefix = "apm"
 enable_point_in_time_recovery = false
 log_retention_days = 7
