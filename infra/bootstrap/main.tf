@@ -59,7 +59,7 @@ resource "aws_iam_role" "github_deploy" {
       Action    = "sts:AssumeRoleWithWebIdentity"
       Condition = { StringEquals = {
         "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-        "token.actions.githubusercontent.com:sub" = "repo:${var.github_owner}/${var.github_repository}:environment:aws-deploy"
+        "token.actions.githubusercontent.com:sub" = "repo:${var.github_owner}@${var.github_owner_id}/${var.github_repository}@${var.github_repository_id}:environment:aws-deploy"
       } }
     }]
   })
@@ -91,6 +91,23 @@ resource "aws_iam_role_policy" "github_deploy" {
         Condition = { StringEquals = { "aws:RequestedRegion" = var.aws_region } }
       },
       {
+        Effect   = "Allow"
+        Action   = ["apigateway:POST", "apigateway:PATCH", "apigateway:DELETE"]
+        Resource = "arn:aws:apigateway:${var.aws_region}::/tags/*"
+        Condition = { StringEquals = {
+          "aws:RequestedRegion" = var.aws_region
+        } }
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["cognito-idp:CreateUserPool"]
+        Resource = "*"
+        Condition = { StringEquals = {
+          "aws:RequestedRegion"        = var.aws_region
+          "aws:RequestTag/Application" = "ApartmentManagement"
+        } }
+      },
+      {
         Effect    = "Allow"
         Action    = ["logs:DescribeLogGroups"]
         Resource  = "*"
@@ -98,7 +115,7 @@ resource "aws_iam_role_policy" "github_deploy" {
       },
       {
         Effect   = "Allow"
-        Action   = ["s3:CreateBucket", "s3:DeleteBucket", "s3:GetBucketLocation", "s3:GetBucketPolicy", "s3:PutBucketPolicy", "s3:DeleteBucketPolicy", "s3:GetBucketPublicAccessBlock", "s3:PutBucketPublicAccessBlock", "s3:GetEncryptionConfiguration", "s3:PutEncryptionConfiguration", "s3:GetBucketTagging", "s3:PutBucketTagging", "s3:DeleteBucketTagging", "s3:ListBucket", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+        Action   = ["s3:CreateBucket", "s3:DeleteBucket", "s3:GetBucketAcl", "s3:GetBucketLocation", "s3:GetBucketPolicy", "s3:PutBucketPolicy", "s3:DeleteBucketPolicy", "s3:GetBucketPublicAccessBlock", "s3:PutBucketPublicAccessBlock", "s3:GetEncryptionConfiguration", "s3:PutEncryptionConfiguration", "s3:GetBucketTagging", "s3:PutBucketTagging", "s3:DeleteBucketTagging", "s3:ListBucket", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
         Resource = ["arn:aws:s3:::apm-site-*", "arn:aws:s3:::apm-site-*/*"]
       },
       {

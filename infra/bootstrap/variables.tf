@@ -22,3 +22,13 @@ variable "github_repository" {
   type        = string
   description = "Repository name, without owner."
 }
+
+variable "github_owner_id" {
+  type        = string
+  description = "Immutable GitHub owner ID used in the OIDC subject claim."
+}
+
+variable "github_repository_id" {
+  type        = string
+  description = "Immutable GitHub repository ID used in the OIDC subject claim."
+}

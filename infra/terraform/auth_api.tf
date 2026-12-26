@@ -1,5 +1,6 @@
 resource "aws_cognito_user_pool" "app" {
   name                     = "${var.name_prefix}-owners"
+  tags                     = { Application = "ApartmentManagement" }
   username_attributes      = ["email"]
   auto_verified_attributes = ["email"]
   admin_create_user_config {

@@ -12,7 +12,9 @@ terraform init
 terraform apply \
   -var='aws_region=ap-south-2' \
   -var='github_owner=YOUR_GITHUB_OWNER' \
-  -var='github_repository=YOUR_REPOSITORY'
+  -var='github_repository=YOUR_REPOSITORY' \
+  -var='github_owner_id=YOUR_GITHUB_OWNER_ID' \
+  -var='github_repository_id=YOUR_GITHUB_REPOSITORY_ID'
 ```
 
 Record the `state_bucket` and `github_deploy_role_arn` outputs. The bucket name includes the AWS account ID and region; if that globally unique name is already taken, set a different `state_bucket_prefix`. The bucket is encrypted, versioned, private, and rejects non-TLS requests. Terraform uses S3 native state locking (`use_lockfile`), requiring Terraform 1.10 or newer.
@@ -34,7 +36,7 @@ Create a GitHub Actions environment named `aws-deploy`, restricted to the `main`
 | `TF_STATE_BUCKET` | Bootstrap output `state_bucket` |
 | `AWS_DEPLOY_ROLE_ARN` | Bootstrap output `github_deploy_role_arn` |
 
-The IAM trust policy allows GitHub's OIDC identity for this repository's `aws-deploy` environment. The deploy job runs only after the `Verify` workflow succeeds for `main`; it packages Lambda, applies Terraform, builds the frontend with the created Cognito/API settings, uploads the site, and invalidates CloudFront. The deploy role is limited to the app's AWS service families and region, plus IAM roles/policies needed by Terraform. Review that policy against your account's own security requirements before bootstrap.
+The IAM trust policy allows the immutable GitHub OIDC subject for this repository's `aws-deploy` environment. Supply the owner and repository IDs shown in the OIDC token claims (`repository_owner_id` and `repository_id`; the observed values here are `9656018` and `1483819249`). The deploy job runs only after the `Verify` workflow succeeds for `main`; it packages Lambda, applies Terraform, builds the frontend with the created Cognito/API settings, uploads the site, and invalidates CloudFront. The deploy role is limited to the app's AWS service families and region, plus IAM roles/policies needed by Terraform. Review that policy against your account's own security requirements before bootstrap.
 
 ## 3. Deploy
 
