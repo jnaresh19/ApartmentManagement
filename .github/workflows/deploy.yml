@@ -1,0 +1,91 @@
+name: Deploy AWS application
+
+on:
+  workflow_run:
+    workflows: [Verify]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apartment-management-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    environment: aws-deploy
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Package Python Lambda
+        run: bash scripts/package_lambda.sh
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+      - name: Configure AWS credentials using GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Terraform init and apply
+        env:
+          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          terraform -chdir=infra/terraform init \
+            -backend-config="bucket=${STATE_BUCKET}" \
+            -backend-config="key=apartment-management/terraform.tfstate" \
+            -backend-config="region=${AWS_REGION}" \
+            -backend-config="use_lockfile=true" \
+            -backend-config="encrypt=true"
+          terraform -chdir=infra/terraform apply -auto-approve \
+            -var="aws_region=${AWS_REGION}"
+      - name: Export deployment outputs
+        id: outputs
+        run: |
+          cd infra/terraform
+          echo "api_url=$(terraform output -raw api_url)" >> "$GITHUB_OUTPUT"
+          echo "site_bucket=$(terraform output -raw site_bucket)" >> "$GITHUB_OUTPUT"
+          echo "distribution_id=$(terraform output -raw cloudfront_distribution_id)" >> "$GITHUB_OUTPUT"
+          echo "pool_id=$(terraform output -raw cognito_user_pool_id)" >> "$GITHUB_OUTPUT"
+          echo "client_id=$(terraform output -raw cognito_user_pool_client_id)" >> "$GITHUB_OUTPUT"
+          echo "cognito_region=$(terraform output -raw cognito_region)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          VITE_API_URL: ${{ steps.outputs.outputs.api_url }}
+          VITE_AUTH_ENABLED: "true"
+          VITE_COGNITO_USER_POOL_ID: ${{ steps.outputs.outputs.pool_id }}
+          VITE_COGNITO_CLIENT_ID: ${{ steps.outputs.outputs.client_id }}
+          VITE_COGNITO_REGION: ${{ steps.outputs.outputs.cognito_region }}
+        run: npm ci && npm run build
+      - name: Publish static site
+        run: |
+          aws s3 sync frontend/dist "s3://${{ steps.outputs.outputs.site_bucket }}" --delete --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp frontend/dist/index.html "s3://${{ steps.outputs.outputs.site_bucket }}/index.html" --cache-control "no-cache,no-store,must-revalidate" --content-type "text/html"
+      - name: Invalidate CloudFront cache
+        run: aws cloudfront create-invalidation --distribution-id "${{ steps.outputs.outputs.distribution_id }}" --paths '/*'
+      - name: Show deployment URLs
+        run: |
+          echo "### Deployment ready" >> "$GITHUB_STEP_SUMMARY"
+          echo "Site: $(terraform -chdir=infra/terraform output -raw cloudfront_url)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Cognito user pool: ${{ steps.outputs.outputs.pool_id }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Cognito region: ${{ steps.outputs.outputs.cognito_region }}" >> "$GITHUB_STEP_SUMMARY"
